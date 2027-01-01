@@ -16,6 +16,7 @@ from publicsuffixlist import PublicSuffixList
 from domain_stats.config import Config
 from domain_stats.network_io import IscConnection
 import domain_stats.rdap_query as rdap
+import domain_stats.risk_score as risk_scorer
 from domain_stats.freq import FreqCounter
 from domain_stats.expiring_diskcache import ExpiringCache
 from diskcache import Cache
@@ -52,10 +53,13 @@ app.config['SECRET_KEY'] ="Change This to a unique very long string for your ins
 app.config['PERMANENT_SESSION_LIFETIME'] = datetime.timedelta(hours=10)
 #app.logger.removeHandler(default_handler)
 
-def json_response(web,isc,you,cat,alert,freq=None):
+def json_response(web,isc,you,cat,alert,freq=None,risk_score=None,risk_reasons=None):
     resp = {"seen_by_web":web,"seen_by_isc":isc, "seen_by_you":you, "category":cat, "alerts":alert}
     if app.config.get("enable_freq_scores"):
         resp['freq_score'] = freq
+    if app.config.get("enable_risk_score"):
+        resp['risk_score'] = risk_score
+        resp['risk_reasons'] = risk_reasons
     return jsonify(resp)
 
 @memocache.memoize(tag="reduce_domain")
@@ -131,17 +135,24 @@ def get_domain(domain):
                 alerts.append("LOW-FREQ-SCORES")
             elif freq_score[0] < app.config.get("freq_avg_alert") or freq_score[1] < app.config.get("freq_word_alert"):
                 alerts.append("SUSPECT-FREQ-SCORE")
+        #Risk score is based purely on the domain string itself, so it doesn't need RDAP data.
+        #The RDAP branches below add a bonus to it once they know if the domain is newly registered.
+        risk_score_value, risk_reasons = (None, None)
+        if app.config.get("enable_risk_score"):
+            risk_score_value, risk_reasons = risk_scorer.score_domain(domain)
         if app.config.get("mode")=="rdap":
             alerts.append("YOUR-FIRST-CONTACT")
-            rdap_seen_by_you = (datetime.datetime.utcnow()+datetime.timedelta(hours=app.config['timezone_offset']))
+            rdap_seen_by_you = (datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=app.config['timezone_offset']))
             rdap_seen_by_web, rdap_expires, rdap_error = rdap.get_domain_record(domain)
             if rdap_error:
                 cache_expiration = app.config.get("rdap_error_ttl_days",7) * 86400
                 alerts.append(rdap_error)
-                resp = json_response("ERROR","ERROR","ERROR","ERROR",alerts,freq_score)
+                if app.config.get("enable_risk_score") and risk_score_value >= app.config.get("risk_score_alert",50):
+                    alerts.append("HIGH-RISK-SCORE")
+                resp = json_response("ERROR","ERROR","ERROR","ERROR",alerts,freq_score,risk_score_value,risk_reasons)
                 if "YOUR-FIRST-CONTACT" in alerts:
                     alerts.remove("YOUR-FIRST-CONTACT")
-                cache_resp = json_response("ERROR","ERROR","ERROR","ERROR",alerts, freq_score)
+                cache_resp = json_response("ERROR","ERROR","ERROR","ERROR",alerts, freq_score,risk_score_value,risk_reasons)
                 cache.set(domain, cache_resp, seconds_to_live=cache_expiration)
                 if app.config.get("count_rdap_errors",False):
                     memocache.incr("rdap_fail")
@@ -149,25 +160,31 @@ def get_domain(domain):
                 return resp
             #if not expires and its doesn't expire for two years then its established.
             est_day_age = app.config.get("established_days_age",720)
-            now = datetime.datetime.utcnow().replace(tzinfo=datetime.timezone.utc)
+            now = datetime.datetime.now(datetime.timezone.utc)
             domain_age_seconds = (now - rdap_seen_by_web).total_seconds()
             until_expires = (rdap_expires - now).total_seconds()
             if domain_age_seconds > (est_day_age *86400):
-                category = "ESTABLISHED"      
+                category = "ESTABLISHED"
             else:
                 category = "NEW"
                 #It stays in the cache until it becomes established or it expires
                 until_established = (est_day_age * 86400) - domain_age_seconds
                 until_expires = min( until_expires, until_established )
-            resp = json_response(rdap_seen_by_web, "RDAP", rdap_seen_by_you, category, alerts , freq_score )
+            if app.config.get("enable_risk_score"):
+                if category == "NEW":
+                    risk_score_value = round(risk_score_value + risk_scorer.NEW_DOMAIN_SCORE, 2)
+                    risk_reasons.append("Newly registered domain (+{})".format(risk_scorer.NEW_DOMAIN_SCORE))
+                if risk_score_value >= app.config.get("risk_score_alert",50):
+                    alerts.append("HIGH-RISK-SCORE")
+            resp = json_response(rdap_seen_by_web, "RDAP", rdap_seen_by_you, category, alerts , freq_score, risk_score_value, risk_reasons )
             if "YOUR-FIRST-CONTACT" in alerts:
                 alerts.remove("YOUR-FIRST-CONTACT")
-            cache_response = json_response(rdap_seen_by_web, "RDAP", rdap_seen_by_you, category, alerts, freq_score )
+            cache_response = json_response(rdap_seen_by_web, "RDAP", rdap_seen_by_you, category, alerts, freq_score, risk_score_value, risk_reasons )
             cache.set(domain, cache_response, until_expires)
             if app.config.get("count_rdap_errors",False):
                 memocache.incr("rdap_good")
             log.debug("rdap success for domain {0}.Expires {1}.Cached {2} {3}".format(domain,rdap_expires,until_expires,category) )
-            return resp 
+            return resp
         else:
             #Mode is not RDAP ask SANS ISC for domain data
             return "ISC Mode is still in development"
@@ -178,8 +195,8 @@ def config_app(working_path):
     if not working_path.is_dir():
         print("Sorry.  The path specified is invalid.  The directory you provide must already exist.")
         sys.exit(1)
-    if sys.version_info.minor < 5 or sys.version_info.minor < 3:
-        print("Please update your installation of Python.")
+    if sys.version_info < (3, 10):
+        print("Please update your installation of Python to 3.10 or later.")
         sys.exit(1)
     #Initialize the global variables
     if not (working_path / "domain_stats.yaml").exists():

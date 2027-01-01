@@ -1,1 +1,88 @@
-<mxfile host="www.draw.io" modified="2019-11-27T17:16:35.487Z" agent="Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:67.0) Gecko/20100101 Firefox/67.0" etag="aWiLTarV0sCWu2VoE3hG" version="12.3.2" type="device" pages="1"><diagram id="tfSDCrhqKTytuK2N44z7" name="Page-1">1VptU6s4FP41/Xg7gRTaflxbvTrjHd2tO173y50U0pIRCIZg2/31mxTCS4CW1qJ7dUbJIW8958lznhMdwFmw/c5Q5P2gLvYHJnC3AzgfmKYBgCV+ScsutdjGODWsGXGzToVhQf7FamRmTYiL40pHTqnPSVQ1OjQMscMrNsQY3VS7rahfXTVCa1wzLBzk163PxOVeap1YoLDfYrL21MriE6dvAqQ6Z4bYQy7dlEzwegBnjFKePgXbGfal85Rf0nE3LW/zjTEc8i4DvpMw+ufnG3qfPb3Zdzxi6wf7G0xneUd+kn3g26enx2zDfKe8IPYeyceVj7d/SK8O4BUO3exx7vgojokjjDFHjNfNHg98YTD2wzjb/RQNoBovsjG0VHO+Lb+c77LWJvO+dJxcO4PKeAjkrOmOsVsLZuEdhR7E1pgfcIlh5cERqMY0wGIbYmAG6W9gCMYjM51sU0BCIcIroUHZGPYRJ+/VvaEMmet8iXzVR0rErvMlDZjNk50hc2xWp4hpwhycjSpDQJvIhBPhrmnxNdHnHQJYem1Xl0ldV1tGhBvtSt0i2SFu3ojqQ1erGFdmEQ8ldxemPYpPQPSohuiBafsiIFcueRePa/l4F3LMQiQnW1zf/VA9xIKlTg3jlGnJdMvRoQvsJIzw3UNIaNh9FF1d+6/dl9XO7cYjHC8i5Mj2RjB09SyiOEo5c0W22M0neMeM4+3hg9R6PgwNq6pdOiqG2XBWcmPTuaiA5FREjLsg4low19InsSf8IHdio0A6K/2ZWs6N/A1hscT+jIYcOfJknBlNxcLOziehi5lkxcMBXtJEdHTvl7kBOa9rJq0PCRez4Mx+gcCbk2rkodUQedAQ+UlfgZ82BL7FpcIVr215qkhNL+V3LXkKbwkvDROtl9KbYpBsqDHds1fK9MfAXo/R5yQqCDQIjLXQdk1UUMt4UCeHllR0qSRi1HVRw8H+C69JzBlicWcueL59uFvsdSjrPOaKMpEwwEP4MRqaI45/p0Ri2VUMTOt0MvlMNjGalIXmpg9r4nO5ZmTDEttIjarYp5lxZOMRMyJcI/PIiSx0XEPDr6QhazoeTsdVGWJqWrYrE9manjF0Suubiawa6uY0QCT8JWDFY/lq5hMZoPqJvxfshENBTkAqTvA0E4UdeKSMn0AkDMcRDd14X3fnchm8JQI8OG7NpxGjDo7jDgqlRZDEaXkngTwFle8LqRVoaQCx6mpl2oDRqdUTv5h1fvl73mspfpmS+v9UKY9MLar29Lxjb+llTMdj314Lt2zYbl6nAFI646eX0YovS2i8W8z2VUwQJKEoZMWzLKPlTDd4XzVt5C5aeaVc1XoCRHLEs0eJpJY/BZ3ICWfI8fDHZE69dBM7VhvWSrGz5ZBwIIliLE+Zqsl8mrjH6e4CzDWaapAx6szVqIwMoy9pZE5qYLmnzv56RUV242GZg1IMpc4ygUtiUXTvkSD1MLhBZN9qV1UhlRniykX7Qj31aQchVUinw0KqLJzSa8lRjzLqaDGnypCz7yw/SW+NNY00OrPs08hwZPVDunp1aZgHSPdShAqN2hlpYC8XcbREMf6F3ICEw0h+rCjxfUmSSSTe4lyJ4cqNlRqo3jqZKDyBSvuScpfgPA0ZjXdLdhPngb44D5pd4rkm3EuWQ4cGJySwmwCx1yVaC6zz3yAh2V0u/pqufHsr1WHT9c25OrqcXlS9XUkRRyptlZKMIYCVnDS0jdzQlpdkq8cEA7sW9F96rahpcUu/DDw3vXxyKQ/rpfxlUJkjrAqvY39RLW6PDDCpINqGk8OY7lf2KGo9ikrYQkyfA0t7egRPZ+LS0uVT37isq/dMpiMp2Ymoncj+7hhwj+TyQ8gTEsgLA9FDii3gU3Qh6W6Oq+J9OLGOYrmJKEvXo2ZZ1UuVb3wpwLvSblqFf5mu1+7IoKXdfXW+TZloEwFtorMRLprFf9Ck3Yv/Q4LX/wE=</diagram></mxfile>
+<mxfile host="Electron" agent="Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:67.0) Gecko/20100101 Firefox/67.0">
+  <diagram id="tfSDCrhqKTytuK2N44z7" name="Page-1">
+    <mxGraphModel dx="2054" dy="1201" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="GinpZXqavCTq6ItprgO6-3" edge="1" parent="1" style="shape=flexArrow;endArrow=classic;startArrow=classic;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;width=22;endSize=7.01;" target="GinpZXqavCTq6ItprgO6-15" value="HTTP">
+          <mxGeometry height="50" relative="1" width="50" x="-0.0742" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+            <mxPoint x="130" y="272" as="sourcePoint" />
+            <mxPoint x="238.01999999999998" y="272.03999999999996" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GinpZXqavCTq6ItprgO6-4" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="&lt;div&gt;Internal SIEM&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Elastic&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="120" x="10" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="GinpZXqavCTq6ItprgO6-7" parent="1" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;" value="&lt;div&gt;Established &amp;amp; &lt;br&gt;&lt;/div&gt;&lt;div&gt;First Contacts&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="100" x="280" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="GinpZXqavCTq6ItprgO6-9" edge="1" parent="1" source="GinpZXqavCTq6ItprgO6-7" style="shape=link;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="300" y="370" as="sourcePoint" />
+            <mxPoint x="330" y="320" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GinpZXqavCTq6ItprgO6-13" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="&lt;div&gt;Registrars&lt;/div&gt;&lt;div&gt;WHOIS for&lt;/div&gt;&lt;div&gt;Born On &lt;br&gt;&lt;/div&gt;&lt;div&gt;Date&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="80" x="560" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="GinpZXqavCTq6ItprgO6-14" edge="1" parent="1" style="endArrow=classic;startArrow=classic;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitX=0.463;exitY=-0.05;exitDx=0;exitDy=0;exitPerimeter=0;" target="GinpZXqavCTq6ItprgO6-13" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="597.97" y="226" as="sourcePoint" />
+            <mxPoint x="610" y="170" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GinpZXqavCTq6ItprgO6-15" parent="1" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;size=0.05909090909090909;" value="Domain_stats2 Client&lt;div&gt;Listens on TCP Port &lt;br&gt;&lt;/div&gt;responds to SEIM queries" vertex="1">
+          <mxGeometry height="95" width="190" x="235" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="GinpZXqavCTq6ItprgO6-24" edge="1" parent="1" style="shape=flexArrow;endArrow=classic;startArrow=classic;html=1;width=22;endSize=7.01;" value="UDP">
+          <mxGeometry height="50" relative="1" width="50" x="-0.0742" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="460" y="270" />
+            </Array>
+            <mxPoint x="425" y="269" as="sourcePoint" />
+            <mxPoint x="510" y="270" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GinpZXqavCTq6ItprgO6-26" parent="1" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;" value="ISC Community Intel Feed w/&lt;br&gt;&lt;div&gt;Shared Whois Query Cache &lt;br&gt;&lt;/div&gt;&lt;div&gt;&amp;amp; Comunity First Contact&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="280" x="490" y="215" as="geometry" />
+        </mxCell>
+        <mxCell id="GinpZXqavCTq6ItprgO6-28" edge="1" parent="1" source="GinpZXqavCTq6ItprgO6-13" style="endArrow=none;dashed=1;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=-0.05;exitY=0.4;exitDx=0;exitDy=0;exitPerimeter=0;" target="GinpZXqavCTq6ItprgO6-15" value="Local Query when ISC cloud disabled or Failed">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="330" y="120" />
+            </Array>
+            <mxPoint x="570" y="140" as="sourcePoint" />
+            <mxPoint x="60" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GinpZXqavCTq6ItprgO6-31" parent="1" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;" value="&lt;div&gt;database_admin.py pulls updates to established database to client &lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="160" x="460" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="GinpZXqavCTq6ItprgO6-32" parent="1" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;" value="&lt;div&gt;github.com&lt;/div&gt;&lt;div&gt;/markbaggett&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="120" x="680" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="GinpZXqavCTq6ItprgO6-33" edge="1" parent="1" source="GinpZXqavCTq6ItprgO6-31" style="shape=flexArrow;endArrow=classic;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.03;entryY=0.613;entryDx=0;entryDy=0;entryPerimeter=0;" target="GinpZXqavCTq6ItprgO6-7" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="10" y="520" as="sourcePoint" />
+            <mxPoint x="60" y="470" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GinpZXqavCTq6ItprgO6-35" edge="1" parent="1" source="GinpZXqavCTq6ItprgO6-32" style="shape=flexArrow;endArrow=classic;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0.108;exitY=0.638;exitDx=0;exitDy=0;exitPerimeter=0;" target="GinpZXqavCTq6ItprgO6-31" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="690" y="470" as="sourcePoint" />
+            <mxPoint x="60" y="540" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GinpZXqavCTq6ItprgO6-38" edge="1" parent="1" source="GinpZXqavCTq6ItprgO6-31" style="endArrow=none;dashed=1;html=1;entryX=0.275;entryY=0.855;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.425;exitY=-0.01;exitDx=0;exitDy=0;exitPerimeter=0;" target="GinpZXqavCTq6ItprgO6-26" value="ISC can initiate this to minimize its load">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="535" y="355" as="sourcePoint" />
+            <mxPoint x="585" y="305" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

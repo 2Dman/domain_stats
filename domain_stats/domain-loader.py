@@ -71,7 +71,7 @@ cache = ExpiringCache(args.data_folder)
 config = Config( args.data_folder + "/domain_stats.yaml")
 
 est_day_age = config.get("established_days_age",720)
-now = datetime.datetime.utcnow().replace(tzinfo=datetime.timezone.utc)
+now = datetime.datetime.now(datetime.timezone.utc)
 
 if args.domain_file:
     fc = FreqCounter()

@@ -81,6 +81,27 @@ PUT _ingest/pipeline/zeek.domainstats
           "ignore_missing" : true
         }
       },
+      {
+        "rename" : {
+          "field" : "message2.risk_score",
+          "target_field" : "domainstats.risk_score",
+          "ignore_missing" : true
+        }
+      },
+      {
+        "convert" : {
+          "field" : "domainstats.risk_score",
+          "type" : "float",
+          "ignore_missing" : true
+        }
+      },
+      {
+        "rename" : {
+          "field" : "message2.risk_reasons",
+          "target_field" : "domainstats.risk_reasons",
+          "ignore_missing" : true
+        }
+      },
             {
         "pipeline" : {
           "name" : "zeek.common"

@@ -36,7 +36,7 @@ def import_domain_rec(import_rec, never_expire=False):
     """ import rec is created by the export of this same program.  Records look like this
     {"freq_score": [9.3769, 6.832], "seen_by_isc": "TOP1M", "seen_by_web": "Mon, 26 Nov 2018 01:42:03 GMT", "expires": 1637890923.0005548, "domain": "betterme-magazine.com"},
     """
-    now = datetime.datetime.utcnow().replace(tzinfo=datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.timezone.utc)
     domain = import_rec.get("domain")
     created = import_rec.get("seen_by_web")
     isc_tag = pathlib.Path(args.importer).stem
@@ -67,7 +67,7 @@ def import_domain_rec(import_rec, never_expire=False):
 
 
 def whois_patch_domain(domain, alerts, freq=None):
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(datetime.timezone.utc)
     try:
        who_rec = whois.whois(domain)
     except:
@@ -148,7 +148,7 @@ def main():
     establish_age = config.get("established_days_age",720)
     low_avg = config.get('freq_avg_alert',5.0)
     low_word = config.get('freq_word_alert',4.0)
-    now = datetime.datetime.utcnow().replace(tzinfo=datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.timezone.utc)
     fc = FreqCounter()
     fc.load( args.data_folder +"/" + config.get("freq_table", "freqtable2018.freq") )
     if args.domain_file:

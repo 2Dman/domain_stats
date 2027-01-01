@@ -1,11 +1,15 @@
-from diskcache import FanoutCache
+from diskcache import FanoutCache, JSONDisk
 import datetime
 
 class ExpiringCache:
 
     def __init__(self, cache_path):
         __slots__ = ["cache"]
-        self.cache = FanoutCache(directory=cache_path, timeout=2, retry=True)
+        # disk=JSONDisk stores cache values as JSON instead of pickle. All values written
+        # here are plain JSON-serializable dicts, so this avoids diskcache's default
+        # pickle-based (de)serialization entirely -- see CVE-2025-69872 / PYSEC-2026-2447
+        # (unsafe pickle deserialization if the cache directory is ever attacker-writable).
+        self.cache = FanoutCache(directory=cache_path, timeout=2, retry=True, disk=JSONDisk)
 
     def set(self, domain, domain_record, seconds_to_live, tag=None): 
         self.cache.set(domain, domain_record.json, expire = seconds_to_live, tag=tag)

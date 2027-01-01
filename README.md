@@ -1,5 +1,9 @@
 # domain_stats2
 
+> **Modified version.** This is a fork of [markbaggett/domain_stats](https://github.com/markbaggett/domain_stats), changed in August 2026: Python 3.14 support, updated dependencies, Docker hardening, and a domain risk score. Licensed under GPLv3, see [COPYING](COPYING).
+
+Originally created by [Mark Baggett](https://github.com/markbaggett/domain_stats). Continued by [2Dman](https://github.com/2Dman).
+
 ## Introduction
 Domain_stats is a log enhancment utility that is intended help you find threats in your environment. It will identify the following possible threats in your environment.
  - Domains that were recently registered
@@ -18,24 +22,24 @@ Thanks to the following individuals for their support, suggestions and inspirati
  - Dustin "cuz" Lee [@_dustinlee](https://twitter.com/_dustinlee)
  - Luke Flinders [@The1WhoPrtNocks](https://twitter.com/The1WhoPrtNocks)
 
-## Ubuntu system preparation:
-On Ubuntu you usually have to install Python PIP first. At a bash prompt run the following:
-```
-$ apt-get install python3-pip
-```
+## Requirements
+- Python 3.14 or later. Many Linux distributions ship an older version (Ubuntu 24.04 has 3.12); use the [container](#install-and-running-in-a-container) there.
+- Linux or a Linux container to run the server (gunicorn does not run on Windows).
+- Outbound HTTPS access for RDAP lookups.
 
-## Install published package via PIP
+## Install from source via PIP
+Use PIP to install domain_stats rather than running setup.py.
 ```
-$ python3 -m pip install domain-stats
-```
-
-## Install from latest source via PIP
-Alternatively download the latest build from this github repo and install it as follows. Use PIP to install domain_stats rather than running setup.py.
-```
-$ git clone https://github.com/markbaggett/domain_stats
+$ git clone https://github.com/2Dman/domain_stats
 $ cd domain_stats
 $ python3 -m pip install .
 ```
+Note: `pip install domain-stats` installs the original published package, which does not include the changes in this fork.
+
+## Upgrading from the original version
+- The cache is now stored as JSON instead of pickle. Start with a new data directory; your "first contact" history starts over.
+- The risk score stays off until your config contains `enable_risk_score`. If you keep an existing `domain_stats.yaml`, run `domain-stats-settings` on it, accept the changes and restart the server.
+- Replace your copy of `domain_stats.zeek`. The old script cannot read the new response correctly.
 
 ## Configure and Start
 
@@ -58,19 +62,20 @@ $ domain-stats-utils -f /path_to_data
 ```
 You can also avoid the initial (likely to be terms of service violating) volume of request to RDAP when you first start your server by prestaging a group of roughly 35K records from domains taken from the Cisco Umbrealla Projects top1m domains. **WARNING: By choosing to prepopulate these domains in the 'seen database' you will not be alerted to the "FIRST CONTACT" when someone visits them for the first time**. That said, these are from the top 1 million most commonly used domains and you likely don't care about first contact with them.  To import these you again use domain-stats-utils. These records will be tagged with "top1m" in the "seen-by-isc" field.
 ```
-$ domain-stats-utils -i domains-stats\data\top1m.import -nx /mydata
+$ domain-stats-utils -i domain_stats/data/top1m.import -nx /mydata
 ```
+Records added by `domain-stats-utils` (imports and whois fixes) do not get a `risk_score`.
 The -nx options tells domain_stats to never expire these records from its cache. Without this option it will use its default behavior and the records will expire from the database when the domain registration expires.  For the top most commonly used established domains this will prevent you from unessisarily looking up the domain registration date every year for these sites.
 
 ---
 ## Install and running in a container
 
-To get a container up and running with domain_stats `docker build` passing the git file as a url. The `docker run` command must mount a directory into the container as the folder "host_mounted_dir" and to TCP port 8000 so you can access the server. In the example below port 5730 on the docker server is forwarded to the domain_stats server running inside the container on port 8000. Run docker run once with the -it option so you can go through the setup questions. One change you must make for a docker configuration is to change the default port from 127.0.0.1 to 0.0.0.0.   Otherwise, if you do not know a better answer then the default just press ENTER. When it is finished run the container again with the -d and --name options as shown below. After that you can `docker stop domain_stats` and `docker start domain_stats` as needed.
+To get a container up and running with domain_stats `docker build` passing the git file as a url. The `docker run` command must mount a directory into the container as the folder "host_mounted_dir" and publish the server's TCP port so you can access it. In the example below port 8000 on the docker host is forwarded to the domain_stats server running inside the container on port 5730. Run docker run once with the -it option so you can go through the setup questions. One change you must make for a docker configuration is to change the default port from 127.0.0.1 to 0.0.0.0.   Otherwise, if you do not know a better answer then the default just press ENTER. When it is finished run the container again with the -d and --name options as shown below. After that you can `docker stop domain_stats` and `docker start domain_stats` as needed.
  
 ```
-$ docker build --tag domain_stats_image http://github.com/markbaggett/domain_stats.git
+$ docker build --tag domain_stats_image https://github.com/2Dman/domain_stats.git
 $ mkdir ~/dstat_data
-$ docker run -it --rm -v ~/dstat_data:/host_mounted_dir -p 8000:5730 domain_stats_image
+$ docker run -it --rm -v ~/dstat_data:/host_mounted_dir -p 8000:5730 domain_stats_image domain-stats-settings /host_mounted_dir
 Set value for ip_address. Default=127.0.0.1 Current=127.0.0.1 (Enter to keep Current): 0.0.0.0 
 Set value for local_port. Default=5730 Current=5730 (Enter to keep Current): 
 Set value for workers. Default=3 Current=3 (Enter to keep Current): 
@@ -78,11 +83,16 @@ Set value for threads_per_worker. Default=3 Current=3 (Enter to keep Current):
 Set value for timezone_offset. Default=0 Current=0 (Enter to keep Current): 
 Set value for established_days_age. Default=730 Current=730 (Enter to keep Current): 
 Set value for mode. Default=rdap Current=rdap (Enter to keep Current): 
+Set value for rdap_error_ttl_days. Default=7 Current=7 (Enter to keep Current): 
 Set value for freq_table. Default=freqtable2018.freq Current=freqtable2018.freq (Enter to keep Current): 
 Set value for enable_freq_scores. Default=True Current=True (Enter to keep Current):
 Set value for freq_avg_alert. Default=5.0 Current=5.0 (Enter to keep Current): 
 Set value for freq_word_alert. Default=4.0 Current=4.0 (Enter to keep Current): 
+Set value for enable_risk_score. Default=True Current=True (Enter to keep Current): 
+Set value for risk_score_alert. Default=50 Current=50 (Enter to keep Current): 
 Set value for log_detail. Default=0 Current=0 (Enter to keep Current): 
+Set value for count_rdap_errors. Default=False Current=False (Enter to keep Current): 
+Set value for cache_browse_limit. Default=100 Current=100 (Enter to keep Current): 
 Commit Changes to disk?y
 
 $ docker run -d --name domain_stats -v ~/dstat_data:/host_mounted_dir -p 8000:5730 --restart unless-stopped domain_stats_image
@@ -108,14 +118,17 @@ root@8f6561dc0766:/# exit
 If you are not going to use a docker you may want to run domain_stats as a server. After installing domain_stats as described above you can set it to run as a service on your system using the provided .service file in the data folder. It will be necessary to edit the domain_stats.service file and change the "WorkingDirectory" entry so that it points to the location you are storing your data. After editing the file add the ["domain_stats.service"](./domain_stats/data/domain_stats.service) file to your `/etc/systemd/system` folder.  Then use `systemctl enable domain_stats` to set it to start automatically. 
 
 ## SEIM Integration:
-This varies depending upon the SEIM. The web interface is designed for your SEIM to make API calls to it.  It will respond back with a JSON responce for you it to consume.  Since many SEIM products are already configured to consume ZEEK logs another easy option is to add the ["domain_stats.zeek"](./domain_stats/data/domain_stats.zeek) module to your zeek configuration. Check the zeek domainstats.log for "NEW" domains and check for alerts such as "YOUR-FIRST-CONTACT".
+This varies depending upon the SEIM. The web interface is designed for your SEIM to make API calls to it.  It will respond back with a JSON responce for you it to consume.  Since many SEIM products are already configured to consume ZEEK logs another easy option is to add the ["domain_stats.zeek"](./domain_stats/data/domain_stats.zeek) module to your zeek configuration. Check the zeek domainstats.log for "NEW" domains, a high `risk_score`, and alerts such as "YOUR-FIRST-CONTACT" or "HIGH-RISK-SCORE". The script needs Zeek 6.0 or later. Set `domainstats_url` in the script to the address of your server (with the container example below, that is port 8000).
+
+### Elasticsearch:
+The ["elasticsearch.zeek.domain.pipeline"](./domain_stats/data/elasticsearch.zeek.domain.pipeline) ingest pipeline maps the Zeek log to `domainstats.*` fields, including `domainstats.risk_score` (float) and `domainstats.risk_reasons`. It calls a `zeek.common` pipeline, which is not part of this repository. Example SIEM rule queries: `domainstats.risk_score >= 50` and `domainstats.category : "NEW"`.
 
 ### Example Zeek Configuration:
 
 Assuming that zeek is installed in `/opt/zeek` and you don't already have custom scripts configured you can do this:
 
- - Place domain_stats.zeek in a new directory called `/opt/zeek/share/zeek/policy/custom-script`
- - Add `@load ./domain_stats` to a new file called `/opt/zeek/share/zeek/policy/custom-script/__load__.zeek`  
+ - Place domain_stats.zeek in a new directory called `/opt/zeek/share/zeek/policy/custom-scripts`
+ - Add `@load ./domain_stats` to a new file called `/opt/zeek/share/zeek/policy/custom-scripts/__load__.zeek`  
  - Add `@load custom-scripts` to `/opt/zeek/share/zeek/site/local.zeek`
  - Make sure curl is installed. This is a dependency of zeeks ActiveHTTP module. (try `apt install curl`)
  - If you are running zeek in a VM you need uncomment `redef ignore_checksums = T;` in domain_stats.zeek
@@ -131,7 +144,7 @@ When LogStash or any other system makes a web request to the system it returns b
 The request is in the form ```http://ip:port/domain```  For example:
 ```
 $ wget -q -O- http://127.0.0.1:5730/sans.org
-{"alerts":["YOUR-FIRST-CONTACT"],"category":"ESTABLISHED","freq_score":[6.2885,7.9696],"seen_by_isc":"RDAP","seen_by_web":"Fri, 04 Aug 1995 04:00:00 GMT","seen_by_you":"Sat, 07 Nov 2020 17:19:49 GMT"}
+{"alerts":["YOUR-FIRST-CONTACT"],"category":"ESTABLISHED","freq_score":[6.2885,7.9696],"risk_reasons":[],"risk_score":0.0,"seen_by_isc":"RDAP","seen_by_web":"Fri, 04 Aug 1995 04:00:00 GMT","seen_by_you":"Sun, 30 Aug 2026 18:55:16 GMT"}
 ```
 
 #### Here is what the response fields mean
@@ -140,6 +153,7 @@ $ wget -q -O- http://127.0.0.1:5730/sans.org
    * YOUR-FIRST-CONTACT   - This is the first time you have every queried this domain
    * SUSPECT-FREQ-SCORE   - One of the two freq scores is low
    * LOW-FREQ-SCORE       - Both of the freq scores are low
+   * HIGH-RISK-SCORE      - risk_score met or exceeded the configured "risk_score_alert" threshold
    * Other                - Other alerts may be added with ISC integration
 
  - SEEN_BY_YOU - This is the date this domain was first seen by you
@@ -151,11 +165,13 @@ $ wget -q -O- http://127.0.0.1:5730/sans.org
    
  - SEEN_BY_WEB - This is the date when the domain was first seen on the internet (ie the registration date)
 
- - CATEGORY    - This can be one of two possible values
+ - CATEGORY    - This is one of the following values, or ERROR when the lookup failed
    * NEW         - The registration date is less than the configured "established_days_age" (Default is two years)
    * ESTABLISHED - The domain is more than "established_days_age" days old
 
  - freq_score  - This contains two values measuring the "normalness" of the domain letters. If these numbers are below the thresholds established in the settings it will generate alerts.
+
+ - risk_score / risk_reasons - A heuristic score based purely on the shape of the domain name itself (length, character entropy, digit density, "bait" keywords like login/secure/bank/crypto/etc.), plus a small bonus if the domain turns out to be newly registered. risk_reasons lists a human-readable line for each rule that fired, e.g. `"Contains suspicious keyword: secure (+20)"`. This is a cheap, explainable signal for prioritizing what to look at first -- it does not prove a domain is malicious. Disable it with `enable_risk_score: false`, and tune the alert threshold with `risk_score_alert` (default 50); the underlying rule weights/thresholds live in [domain_stats/risk_score.py](domain_stats/risk_score.py).
 
 #### In addition to requesting a domain the following urls can be used to check on your server.
 
@@ -198,7 +214,10 @@ Set value for freq_table. Default=freqtable2018.freq Current=freqtable2018.freq 
 Set value for enable_freq_scores. Default=True Current=True (Enter to keep Current): 
 Set value for freq_avg_alert. Default=5.0 Current=5.0 (Enter to keep Current): 
 Set value for freq_word_alert. Default=4.0 Current=4.0 (Enter to keep Current): 
+Set value for enable_risk_score. Default=True Current=True (Enter to keep Current): 
+Set value for risk_score_alert. Default=50 Current=50 (Enter to keep Current): 
 Set value for log_detail. Default=0 Current=3 (Enter to keep Current): 
+Set value for count_rdap_errors. Default=False Current=False (Enter to keep Current): 
 Set value for cache_browse_limit. Default=100 Current=100 (Enter to keep Current): 
 Commit Changes to disk?y
 ```
@@ -210,6 +229,8 @@ I think most of these are self explainatory.  Here is a description of the ones 
  - established_days_age - Defines how long before a domain is considered established.  Default is two years.
  - freq_table - If you created custom freq tables you can select them here.  They should be stored in your data directory.
  - enable_freq_scores - If you don't want freq scores, disabling them can enhance your server performance
+ - enable_risk_score - Adds `risk_score` and `risk_reasons` to responses.
+ - risk_score_alert - Scores at or above this value add the `HIGH-RISK-SCORE` alert.  Default is 50.
  - log_detail - Logging will significantly impact performance.  Id suggest leaving it disabled unless you are diagnosing an issue.
  - cache_browse_limit - Limit the max number of records that someone can request with http://ip:port/cache_browse?offset=0&limit=9999999999999
 

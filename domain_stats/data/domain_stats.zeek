@@ -28,6 +28,20 @@ export {
         seen_by_web: string  &log;
         seen_by_isc: string   &log;
         seen_by_you: string  &log;
+        risk_score: double   &log &optional;
+        risk_reasons: vector of string  &log &optional;
+    };
+
+    # Shape of the domain_stats JSON response, used to parse it with from_json()
+    type Response: record {
+        alerts: vector of string;
+        category: string;
+        freq_score: vector of double &optional;
+        risk_reasons: vector of string &optional;
+        risk_score: double &optional;
+        seen_by_isc: string;
+        seen_by_web: string;
+        seen_by_you: string;
     };
 
     redef record connection += {
@@ -57,33 +71,28 @@ event dns_request(c: connection, msg: dns_msg, query: string, qtype: count, qcla
             when (local res = ActiveHTTP::request(request)) {
                 print res?$body;
                 if (|res| > 0) {
-                    if (res?$body && |split_string(res$body,/,/)| > 2) {
-                        local resbody = fmt("%s", res$body);
-                        local alerts_entry = split_string(resbody,/,\"category/)[0];
-                        alerts_entry = gsub(alerts_entry, /\"/, "");
-                        alerts_entry = gsub(alerts_entry, /\[/ ,"");
-                        alerts_entry = gsub(alerts_entry, /\]/, "");
-                        local alerts = split_string( split_string(alerts_entry,/alerts:/)[1], /,/);
-                        local cat_entry = split_string(resbody, /\",\"freq/)[0];
-                        local cat_string = split_string( cat_entry, /category\":\"/ )[1];
-                        local freq_entry = split_string(resbody, /,\"seen_by_isc/)[0];
-                        freq_entry = split_string(freq_entry, /freq_score\":/)[1];
-                        local freq_avg_prob = freq_entry;
-                        local freq_word_prob = freq_entry;
-                        if (/\[[[:digit:].]+, ?[[:digit:].]+\]/ == freq_entry)
-                            {
-                            freq_entry = freq_entry[1:-1];
-                            freq_avg_prob = split_string( freq_entry, /,/)[0];
-                            freq_word_prob = split_string( freq_entry, /,/)[1];
+                    if (res?$body) {
+                        # freq_score is the string "ERROR" instead of a list when a name has no valid eTLD
+                        local body = gsub(res$body, /\"freq_score\": ?\"[^\"]*\"/, "\"freq_score\":null");
+                        local parsed = from_json(body, DomainStats::Response);
+                        if (parsed$valid) {
+                            local data = parsed$v as DomainStats::Response;
+                            local freq_avg_prob = "";
+                            local freq_word_prob = "";
+                            if (data?$freq_score && |data$freq_score| == 2) {
+                                freq_avg_prob = fmt("%.4f", data$freq_score[0]);
+                                freq_word_prob = fmt("%.4f", data$freq_score[1]);
                             }
-                        local seen_by_isc_entry = split_string(resbody,/\",\"seen_by_web/)[0];
-                        local seen_by_isc_date = split_string(seen_by_isc_entry,/seen_by_isc\":\"/)[1];
-                        local seen_by_web_entry = split_string(resbody,/\",\"seen_by_you/)[0];
-                        local seen_by_web_date = split_string(seen_by_web_entry,/by_web\":\"/)[1];
-                        local seen_by_you_entry = split_string(resbody,/seen_by_you\":\"/)[1];
-                        local seen_by_you_date = split_string(seen_by_you_entry,/\"/)[0];
-                        local rec: DomainStats::Info = [$ts=c$start_time, $uid=c$uid, $query=domain, $seen_by_web=seen_by_web_date, $seen_by_isc=seen_by_isc_date, $seen_by_you=seen_by_you_date, $category=cat_string, $alerts=alerts,$freq_avg_prob=freq_avg_prob, $freq_word_prob=freq_word_prob];
-                        Log::write(DomainStats::LOG, rec);
+                            local rec: DomainStats::Info = [$ts=c$start_time, $uid=c$uid, $query=domain, $seen_by_web=data$seen_by_web, $seen_by_isc=data$seen_by_isc, $seen_by_you=data$seen_by_you, $category=data$category, $alerts=data$alerts, $freq_avg_prob=freq_avg_prob, $freq_word_prob=freq_word_prob];
+                            if (data?$risk_score)
+                                rec$risk_score = data$risk_score;
+                            if (data?$risk_reasons)
+                                rec$risk_reasons = data$risk_reasons;
+                            Log::write(DomainStats::LOG, rec);
+                        }
+                        else {
+                            Reporter::warning(fmt("domain_stats: could not parse the response for %s", domain));
+                        }
                     }
                 }
             }

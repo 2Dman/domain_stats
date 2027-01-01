@@ -54,6 +54,8 @@ def setup_directory(tgt_folder):
     update_setting(config,'enable_freq_scores', True)
     update_setting(config,'freq_avg_alert',5.0)
     update_setting(config,'freq_word_alert',4.0)
+    update_setting(config,'enable_risk_score', True)
+    update_setting(config,'risk_score_alert',50)
     update_setting(config,'log_detail',0)
     update_setting(config,'count_rdap_errors',False)
     update_setting(config,'cache_browse_limit',100)

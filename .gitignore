@@ -7,3 +7,4 @@ dist/*
 */diskcache/*
 */*.db
 cache.db*
+.claude

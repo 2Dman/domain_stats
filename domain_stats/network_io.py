@@ -121,7 +121,7 @@ class IscConnection():
         fake_alerts = []
         fake_date1 = (datetime.datetime.now() - datetime.timedelta(days=random.randrange(365,3000))).replace(microsecond=0).isoformat().replace("T"," ")
         if bool(random.getrandbits(1)):
-            fake_date1= datetime.datetime.utcnow()
+            fake_date1= datetime.datetime.now(datetime.timezone.utc)
             fake_alerts = ['ISC-FIRST-CONTACT']
         fake_date2 = (datetime.datetime.now() - datetime.timedelta(days=random.randrange(365,3000))).replace(microsecond=0).isoformat().replace("T"," ")
         fake_date3 = (datetime.datetime.now() + datetime.timedelta(days=random.randrange(365,3000))).replace(microsecond=0).isoformat().replace("T"," ")
